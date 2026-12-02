@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ManagerUser extends User {
 
-    public ManagerUser(Long id, String firstName, String lastName, String email) {
-        super(id, firstName, lastName, email, UserRole.MANAGER);
+    public ManagerUser(Long id, String firstName, String lastName, String email, String password) {
+        super(id, firstName, lastName, email, password, UserRole.MANAGER);
     }
 
     @Override

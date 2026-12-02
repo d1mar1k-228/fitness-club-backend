@@ -1,9 +1,10 @@
 package com.fitnessclub.fitnessclubbackend.model.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "users")
@@ -27,15 +28,21 @@ public abstract class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @JsonIgnore // Важно: не отдаем пароль в JSON ответах
+    @Column(nullable = false)
+    private String password;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, insertable = false, updatable = false)
     private UserRole role;
 
-    public User(Long id, String firstName, String lastName, String email, UserRole role) {
+    // Обновленный конструктор с паролем
+    public User(Long id, String firstName, String lastName, String email, String password, UserRole role) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
+        this.password = password;
         this.role = role;
     }
 

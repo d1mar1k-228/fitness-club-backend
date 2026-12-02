@@ -2,9 +2,11 @@ package com.fitnessclub.fitnessclubbackend.service;
 
 import com.fitnessclub.fitnessclubbackend.exception.ResourceNotFoundException;
 import com.fitnessclub.fitnessclubbackend.model.membership.Membership;
-import com.fitnessclub.fitnessclubbackend.model.membership.MembershipType;
+import com.fitnessclub.fitnessclubbackend.model.membership.MembershipAccess;
+import com.fitnessclub.fitnessclubbackend.model.membership.MembershipDuration;
 import com.fitnessclub.fitnessclubbackend.model.user.CustomerUser;
 import com.fitnessclub.fitnessclubbackend.repository.MembershipRepository;
+import com.fitnessclub.fitnessclubbackend.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,10 +29,14 @@ class MembershipServiceTest {
     @Autowired
     private MembershipService membershipService;
 
-    // А вот репозиторий мы ПОДМЕНЯЕМ на "мок" (пустышку). 
+    // А вот репозиторий мы ПОДМЕНЯЕМ на "мок" (пустышку).
     // Благодаря этому тесты НЕ будут лезть в реальную базу данных!
     @MockBean
     private MembershipRepository membershipRepository;
+
+    // Репозиторий пользователей тоже подменяем: при создании абонемента сервис проверяет, что клиент существует
+    @MockBean
+    private UserRepository userRepository;
 
     private Membership testMembership;
 
@@ -38,11 +44,21 @@ class MembershipServiceTest {
     void setUp() {
         // Создаем тестового клиента и абонемент
         CustomerUser client = new CustomerUser();
+        client.setId(3L);
         client.setFirstName("Тест");
         client.setLastName("Клиент");
         client.setEmail("test@mail.ru");
+        client.setPassword("test123"); // поле password теперь обязательно в модели
 
-        testMembership = new Membership(client, MembershipType.YEARLY, 50, LocalDate.now(), LocalDate.now().plusYears(1));
+        // Создаем абонемент через сеттеры — так не зависит от порядка полей в @AllArgsConstructor
+        testMembership = new Membership();
+        testMembership.setClient(client);
+        testMembership.setDuration(MembershipDuration.YEARLY);
+        testMembership.setAccess(MembershipAccess.GYM_ONLY);
+        testMembership.setVisitsLeft(-1); // безлимит для GYM_ONLY
+        testMembership.setActive(true);
+        testMembership.setStartDate(LocalDate.now());
+        testMembership.setEndDate(LocalDate.now().plusYears(1));
         testMembership.setId(1L);
     }
 
@@ -83,7 +99,8 @@ class MembershipServiceTest {
 
     @Test
     void testCreateMembership() {
-        // Когда вызовут save(), верни тот же объект (как будто сохранился)
+        // Клиент с ID 3 "существует", а save() возвращает тот же объект (как будто сохранился)
+        when(userRepository.findById(3L)).thenReturn(Optional.of(testMembership.getClient()));
         when(membershipRepository.save(any(Membership.class))).thenReturn(testMembership);
 
         Membership created = membershipService.createMembership(testMembership);

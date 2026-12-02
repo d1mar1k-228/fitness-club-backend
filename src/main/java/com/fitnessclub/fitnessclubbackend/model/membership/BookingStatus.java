@@ -1,12 +1,14 @@
 package com.fitnessclub.fitnessclubbackend.model.membership;
 
-public enum MembershipType {
-    YEARLY("Годовой"),
-    MONTHLY("Месячный");
+public enum BookingStatus {
+    BOOKED("Записан"),
+    ATTENDED("Посетил"),
+    CANCELLED("Отменил"),
+    MISSED("Пропустил");
 
     private final String displayName;
 
-    MembershipType(String displayName) {
+    BookingStatus(String displayName) {
         this.displayName = displayName;
     }
 
